@@ -1,0 +1,5 @@
+1) pkg update -y && pkg install -y nodejs git
+2) git clone https://github.com/rodinaopium319-svg/telegram-auto-typer
+3) cd telegram-auto-typer && npm install
+4) cp .env.example .env && nano .env   (token + claim code + api id/hash)
+5) npm start

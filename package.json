@@ -1,0 +1,22 @@
+{
+  "name": "telegram-auto-typer",
+  "version": "1.0.0",
+  "description": "Telegram account auto typer: sends sentences one by one on a secret word, controlled from a Telegram bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "telegram",
+    "userbot",
+    "gramjs"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "teleproto": "^1.234.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

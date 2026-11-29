@@ -1,0 +1,14 @@
+node_modules/
+package-lock.json
+tmp/
+temp/
+session/
+.env
+*.log
+npm-debug.log*
+baileys_store.json
+data/admin-password.txt
+data/sentences.json
+data/bot-config.json
+data/i18n-cache.json
+data/account.json
