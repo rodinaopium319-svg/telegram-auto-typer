@@ -12,3 +12,5 @@ data/sentences.json
 data/bot-config.json
 data/i18n-cache.json
 data/account.json
+data/admins/
+data/shared-api.json

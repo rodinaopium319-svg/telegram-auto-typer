@@ -5,11 +5,9 @@
  * مبني على مكتبة teleproto (فورك GramJS، MIT).
  */
 require('dotenv').config()
-const sentences = require('./lib/sentences')
-const botcfg = require('./lib/botcfg')
 
 // حماية من استهلاك الرام الزايد: الاستضافة أو tmux هيشغله تاني
-const MAX_RSS = Number(process.env.MAX_RSS_MB) || 400
+const MAX_RSS = Number(process.env.MAX_RSS_MB) || 230
 setInterval(() => {
     const used = process.memoryUsage().rss / 1024 / 1024
     if (used > MAX_RSS) {
@@ -24,26 +22,20 @@ if (!token) {
     process.exit(1)
 }
 
-const account = (global.__fakeAccount || require('./lib/account').create)({
-    async onMessage(m) {
-        if (!m.text) return
-        const ownerId = botcfg.read().ownerId
-        const allowed = m.out || (ownerId && m.senderId === String(ownerId))
-        if (!allowed || m.text.trim() !== sentences.getConfig().secret) return
-        await m.rememberPeer()
-        await sentences.handle(account, { id: m.id, out: m.out }, m.text, m.chatId, true)
-    },
-})
+const botcfg = require('./lib/botcfg')
+const { createEngine } = require('./lib/sentences')
+const createAccount = global.__fakeAccount || require('./lib/account').create
+// الحد الأقصى للحسابات المربوطة (كل حساب بياخد حوالي 25-35 ميجا رام)
+const maxAccounts = Number(process.env.MAX_ACCOUNTS) || 3
+const mgr = require('./lib/manager').create({ botcfg, createAccount, createEngine, maxAccounts, adminEnv: process.env.TELEGRAM_ADMIN_ID || null })
 
 const claimCode = process.env.TELEGRAM_CLAIM_CODE || require('crypto').randomBytes(4).toString('hex')
-const adminEnv = process.env.TELEGRAM_ADMIN_ID || null
-if (!adminEnv && !botcfg.read().telegramAdmin) {
+if (!mgr.owner()) {
     console.log(`🔑 أول مرة: ابعت للبوت في تيليجرام: /start ${claimCode}`)
 }
-require('./lib/telegram').create({ token, account, claimCode, adminEnv }).start()
+require('./lib/telegram').create({ token, mgr, claimCode }).start()
 
-account.init().then(ok => console.log(ok ? '✅ حساب تيليجرام متصل: ' + (account.me().username || account.me().id)
-    : '📱 الحساب مش مربوط. من البوت: /api ثم /login'))
+mgr.init().then(n => console.log(n ? `✅ ${n} حساب تيليجرام متصل` : '📱 مفيش حساب مربوط. من البوت: /api ثم /login'))
 
 process.on('uncaughtException', e => console.error('Uncaught Exception:', e))
 process.on('unhandledRejection', e => console.error('Unhandled Rejection:', e))
